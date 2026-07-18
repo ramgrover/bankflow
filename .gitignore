@@ -4,7 +4,8 @@ dist/
 node_modules/
 .angular/
 
-# IDE
+# IDE / local tooling
+.claude/
 .idea/
 *.iml
 .vscode/

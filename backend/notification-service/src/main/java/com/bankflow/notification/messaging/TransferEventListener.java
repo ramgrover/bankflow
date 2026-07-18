@@ -10,6 +10,7 @@ import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -35,7 +36,8 @@ public class TransferEventListener implements MessageListener {
         try {
             JsonNode event = objectMapper.readTree(payload);
             String reference = event.path("reference").asText();
-            BigDecimal amount = new BigDecimal(event.path("amount").asText("0"));
+            BigDecimal amount = new BigDecimal(event.path("amount").asText("0"))
+                    .setScale(2, RoundingMode.HALF_UP);
             long senderUserId = event.path("senderUserId").asLong();
             long recipientUserId = event.path("recipientUserId").asLong();
 

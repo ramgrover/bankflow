@@ -22,6 +22,15 @@ saga-style fault-tolerant transfers, Redis caching + pub/sub messaging, and an A
 
 ---
 
+## 🖥 A look inside
+
+|  |  |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Transfers](docs/screenshots/transfers.png) |
+| **Dashboard** — live balances & recent activity | **Transfers** — saga-backed money movement |
+| ![Login](docs/screenshots/login.png) | ![Notifications](docs/screenshots/notifications.png) |
+| **Login** — JWT-secured sessions | **Notifications** — driven by Redis pub/sub events |
+
 ## ✨ What it does
 
 Register in seconds, get a pre-funded checking + savings account, and move money between
