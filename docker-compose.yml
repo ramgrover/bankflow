@@ -1,0 +1,117 @@
+name: bankflow
+
+services:
+  mysql:
+    image: mysql:8.3
+    environment:
+      MYSQL_ROOT_PASSWORD: bankflow
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pbankflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  discovery-server:
+    build:
+      context: ./backend
+      dockerfile: discovery-server/Dockerfile
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-bankflow-dev-secret-change-me-in-production-0123456789}
+    ports:
+      - "8080:8080"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  account-service:
+    build:
+      context: ./backend
+      dockerfile: account-service/Dockerfile
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: bankflow
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-bankflow-dev-secret-change-me-in-production-0123456789}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+
+  transfer-service:
+    build:
+      context: ./backend
+      dockerfile: transfer-service/Dockerfile
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: bankflow
+      REDIS_HOST: redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: ./backend
+      dockerfile: notification-service/Dockerfile
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: bankflow
+      REDIS_HOST: redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  mysql-data:
