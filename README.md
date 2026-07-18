@@ -20,6 +20,9 @@ saga-style fault-tolerant transfers, Redis caching + pub/sub messaging, and an A
 
 </div>
 
+> 💡 **New to the codebase or prepping to talk about it?** See **[INTERVIEW_PREP.md](INTERVIEW_PREP.md)** —
+> a plain-English, flashcard-style walkthrough of every concept in this project.
+
 ---
 
 ## 🖥 A look inside
